@@ -96,13 +96,35 @@ def print_grid(grid):
 def np_grid_to_dict(grid):
   return {complex(j,i): grid[j,i] for j, i in np.ndindex(grid.shape)}
 
-def neighbors(a, include_diagonals=False, data=None):
+def neighbors(
+    a,
+    include_diagonals=False,
+    data: Literal["compass", "arrow"] | dict | None = None
+):
   n = [a + 1j, a + 1, a - 1j, a - 1]
 
+  if include_diagonals:
+    n = n + [
+        a + 1 + 1j,
+        a + 1 - 1j,
+        a - 1 + 1j,
+        a - 1 - 1j
+    ]
+
   if data == "compass":
-    return list(zip(n, ["E", "S", "W", "N"]))
+    labels = ["E", "S", "W", "N"]
+    if include_diagonals:
+      labels = labels + ["SE", "SW", "NE", "NW"]
+    return list(zip(n, labels))
   elif data == "arrow":
-    return list(zip(n, [">", "v", "<", "^"]))
+    labels = [">", "v", "<", "^"]
+    if include_diagonals:
+      labels = labels + ["v>", "v<", "^>", "^<"]
+    return list(zip(n, labels))
+  elif isinstance(data, dict):
+    # Return the data from the grid itself
+    # Data is in instance of the grid
+    return [(d, data[d]) for d in n if d in data]
   else:
     return n
 
